@@ -1,0 +1,770 @@
+Dans ce fichier  , on a tout le code js utiisé pour faire fonctionner le site en quatre partie:
+main.js qui s'occupe de l'interaction des pages suivantes:Connexion,Inscription,Accueil et choix de sport
+football.js,basket.js et tennis.js se composent des pages suivantes: Format,Date,durée et heure,payement et Recu
+
+la liste des variables utilisés:nom_prenom, email, telephone, motDePasse,choix_sport, date, duree, debut_match, prix_total, mode_paiement
+
+Main.js:
+il est constitué en deux parties:
+
+Partie 1: Inscription
+
+function estVide(v, placeholder) {
+    if (v === null || v === undefined || v === false) {
+        data.msgerreur = "tous les champs sont vide";
+        return true;
+    }
+    var t = String(v).trim();
+    if (t === "" || t.toLowerCase() === "null" || t.toLowerCase() === "undefined") {
+        data.msgerreur = "tous les champs sont vide";
+        return true;
+    }
+    if (placeholder && t.toLowerCase() === placeholder.toLowerCase()) {
+        data.msgerreur = "tous les champs sont vide";
+        return true;
+    }
+    return false;
+}
+
+if (
+    estVide(data.nom_prenom, "Prénom Nom") ||
+    estVide(data.email, "vous@exemple.com") ||
+    estVide(data.numero, "+212 600-000000") ||
+    estVide(data.motdepasse, "********") ||
+    estVide(data.motdepasse2, "********")
+) {
+    return false;
+}
+
+var nom = String(data.nom_prenom).trim().toLowerCase();
+var mail = String(data.email).trim().toLowerCase();
+var num = String(data.numero); // Aucune tolérance sur les espaces ni sur le signe +
+var mdp = String(data.motdepasse).trim();
+var mdp2 = String(data.motdepasse2).trim();
+
+if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(mail)) {
+    data.msgerreur = "L'adresse email doit obligatoirement se terminer par @gmail.com";
+    return false;
+}
+
+if (mdp !== mdp2) {
+    data.msgerreur = "Les deux mots de passe ne sont pas identiques";
+    return false;
+}
+
+if (
+    nom !== "hestim" ||
+    mail !== "hestim@gmail.com" ||
+    num !== "+212000000" ||
+    mdp !== "hestim@2026"
+) {
+    data.msgerreur = "Informations incorrectes pour l'inscription";
+    return false;
+}
+
+data.msgerreur = "votre compte a ete crée";
+return "Connexion";
+
+Partie 2: Connexion
+
+function estVide(v, placeholder) {
+    if (v === null || v === undefined || v === false) {
+        data.msgerreur = "tous les champs sont vide";
+        return true;
+    }
+    var t = String(v).trim();
+    if (t === "" || t.toLowerCase() === "null" || t.toLowerCase() === "undefined") {
+        data.msgerreur = "tous les champs sont vide";
+        return true;
+    }
+    if (placeholder && t.toLowerCase() === placeholder.toLowerCase()) {
+        data.msgerreur = "tous les champs sont vide";
+        return true;
+    }
+    return false;
+}
+
+if (estVide(data.email, "exemple@email.com") || estVide(data.motdepasse, "Votre mot de passe")) {
+    return false;
+}
+
+var mail = String(data.email).trim().toLowerCase();
+var mdp = String(data.motdepasse).trim();
+
+if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(mail)) {
+    data.msgerreur = "Email invalide : doit se terminer par @gmail.com";
+    return false;
+}
+
+var estCompteHestim = (mail === "hestim@gmail.com" && mdp === "hestim@2026");
+var estCompteInscrit = (
+    !estVide(data.compte_email) &&
+    !estVide(data.compte_motdepasse) &&
+    mail === String(data.compte_email).trim().toLowerCase() &&
+    mdp === String(data.compte_motdepasse).trim()
+);
+
+if (!estCompteHestim && !estCompteInscrit) {
+    data.msgerreur = "Email ou mot de passe incorrect";
+    return false;
+}
+
+data.msgerreur = "";
+return "Accueil";
+
+Football.js:
+
+function estVide(v) {
+    if (v === null || v === undefined || v === false) return true;
+    if (typeof v === "object" && !(v instanceof Date)) return Object.keys(v).length === 0;
+    var t = String(v).trim();
+    return t === "" || t.toLowerCase() === "null" || t.toLowerCase() === "undefined";
+}
+
+function analyserDate(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (v instanceof Date && !isNaN(v.getTime())) {
+        return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    }
+    if (typeof v === "number") {
+        var dn = new Date(v);
+        if (!isNaN(dn.getTime())) return new Date(dn.getFullYear(), dn.getMonth(), dn.getDate());
+    }
+    if (typeof v === "object") {
+        if (v.year !== undefined && v.month !== undefined && v.day !== undefined) {
+            return new Date(parseInt(v.year, 10), parseInt(v.month, 10) - 1, parseInt(v.day, 10));
+        }
+        if (v.y !== undefined && v.m !== undefined && v.d !== undefined) {
+            return new Date(parseInt(v.y, 10), parseInt(v.m, 10), parseInt(v.d, 10));
+        }
+    }
+    var t = String(v).trim();
+    var m1 = t.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (m1) return new Date(parseInt(m1[1], 10), parseInt(m1[2], 10) - 1, parseInt(m1[3], 10));
+
+    var m2 = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (m2) return new Date(parseInt(m2[3], 10), parseInt(m2[2], 10) - 1, parseInt(m2[1], 10));
+
+    var d = new Date(t);
+    if (!isNaN(d.getTime())) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    return null;
+}
+
+function analyserHeure(v) {
+    var t = String(v).trim().toLowerCase();
+    var m = t.match(/(\d{1,2})\s*[:h]\s*(\d{2})?/);
+    if (!m) return null;
+    return {
+        heures: parseInt(m[1], 10),
+        minutes: m[2] ? parseInt(m[2], 10) : 0
+    };
+}
+
+function lireRadioGroup(clePrincipale, motsCles) {
+    var val = data[clePrincipale];
+
+    if (Array.isArray(val) && val.length > 0) {
+        val = val[0];
+        data[clePrincipale] = val;
+    }
+
+    if (!estVide(val)) {
+        return String(val).trim();
+    }
+
+    if (motsCles && motsCles.length > 0) {
+        var cles = Object.keys(data);
+        for (var i = 0; i < cles.length; i++) {
+            var k = cles[i];
+            if (k === "msgerreur" || k === "etape") continue;
+
+            var candidate = data[k];
+            if (Array.isArray(candidate) && candidate.length > 0) {
+                candidate = candidate[0];
+            }
+            if (!estVide(candidate)) {
+                var texte = String(candidate).toLowerCase();
+                for (var j = 0; j < motsCles.length; j++) {
+                    if (texte.indexOf(motsCles[j].toLowerCase()) !== -1) {
+                        data[clePrincipale] = candidate;
+                        return String(candidate).trim();
+                    }
+                }
+            }
+        }
+    }
+
+    return "";
+}
+
+if (!data.etape || (estVide(data.date) && estVide(data.duree) && estVide(data.choix_payement))) {
+    data.etape = 1;
+}
+
+if (data.etape === 1) {
+    var valeurTerrain = lireRadioGroup("terrain_foot", ["5v5", "7v7", "11v11"]);
+
+    if (estVide(valeurTerrain)) {
+        data.msgerreur = "Erreur de selection ou de choix";
+        return "Format Football";
+    }
+
+    data.msgerreur = "";
+    data.etape = 2;
+    return "Date";
+}
+
+if (data.etape === 2) {
+    if (estVide(data.date)) {
+        data.msgerreur = "la date est deja passé";
+        return "Date";
+    }
+
+    var dateChoisie = analyserDate(data.date);
+    var maintenant = new Date();
+    var aujourdhui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+
+    if (!dateChoisie || dateChoisie.getTime() < aujourdhui.getTime()) {
+        data.date = "";
+        data.msgerreur = "la date est deja passé";
+        return "Date";
+    }
+
+    data.msgerreur = "";
+    data.etape = 3;
+    return "Durée & Heure 1";
+}
+
+if (data.etape === 3) {
+    var heure = lireRadioGroup("debut_match", [":00", ":30", "h"]);
+    if (estVide(data.duree) || estVide(heure)) {
+        data.msgerreur = "Erreur de selection ou de choix";
+        return "Durée & Heure 1";
+    }
+
+    var dateMatch = analyserDate(data.date);
+    var heureMatch = analyserHeure(heure);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (!heureMatch) {
+        data.msgerreur = "Erreur de selection ou de choix";
+        return "Durée & Heure 1";
+    }
+
+    if (dateMatch && dateMatch.getTime() === today.getTime()) {
+        var momentMatch = new Date(
+            dateMatch.getFullYear(),
+            dateMatch.getMonth(),
+            dateMatch.getDate(),
+            heureMatch.heures,
+            heureMatch.minutes
+        );
+        if (momentMatch.getTime() <= now.getTime()) {
+            data.msgerreur = "Heure déjà passée, veuillez choisir un autre créneau";
+            return "Durée & Heure 1";
+        }
+    }
+
+    var d = String(data.duree).trim().toLowerCase().replace(/\s+/g, "");
+    if (d === "1h" || d === "1:00" || d === "60") {
+        data.prix_total = "120 DH";
+    } else if (d === "1h30" || d === "1:30" || d === "90") {
+        data.prix_total = "160 DH";
+    } else if (d === "2h" || d === "2:00" || d === "120") {
+        data.prix_total = "200 DH";
+    } else {
+        data.msgerreur = "Erreur de selection ou de choix";
+        return "Durée & Heure 1";
+    }
+
+    data.msgerreur = "";
+    data.etape = 4;
+    return "Paiement";
+}
+
+if (data.etape === 4) {
+    var paiement = lireRadioGroup("choix_payement", ["carte_bancaire", "especes", "carte bancaire"]);
+
+    if (estVide(paiement)) {
+        data.msgerreur = "Erreur de selection ou de choix";
+        return "Paiement";
+    }
+
+    var p = paiement.toLowerCase();
+    if (p.indexOf("carte") !== -1) {
+        data.choix_payement = "carte_bancaire";
+    } else if (p.indexOf("esp") !== -1) {
+        data.choix_payement = "especes";
+    }
+
+    data.msgerreur = "";
+    data.etape = 1;
+    return "Confirmation & Ticket QR";
+}
+
+Basket.js:
+
+var ECRAN_ACCUEIL = "Accueil";
+var MAX_TENTATIVES = 3;
+
+function estVide(v) {
+    if (v === null || v === undefined || v === false) return true;
+    if (typeof v === "object" && !(v instanceof Date)) return Object.keys(v).length === 0;
+    var t = String(v).trim();
+    return t === "" || t.toLowerCase() === "null" || t.toLowerCase() === "undefined";
+}
+
+function analyserDate(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (v instanceof Date && !isNaN(v.getTime())) {
+        return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    }
+    if (typeof v === "number") {
+        var dn = new Date(v);
+        if (!isNaN(dn.getTime())) return new Date(dn.getFullYear(), dn.getMonth(), dn.getDate());
+    }
+    if (typeof v === "object") {
+        if (v.year !== undefined && v.month !== undefined && v.day !== undefined) {
+            return new Date(parseInt(v.year, 10), parseInt(v.month, 10) - 1, parseInt(v.day, 10));
+        }
+        if (v.y !== undefined && v.m !== undefined && v.d !== undefined) {
+            return new Date(parseInt(v.y, 10), parseInt(v.m, 10), parseInt(v.d, 10));
+        }
+    }
+    var t = String(v).trim();
+    var m1 = t.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (m1) return new Date(parseInt(m1[1], 10), parseInt(m1[2], 10) - 1, parseInt(m1[3], 10));
+
+    var m2 = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (m2) return new Date(parseInt(m2[3], 10), parseInt(m2[2], 10) - 1, parseInt(m2[1], 10));
+
+    var d = new Date(t);
+    if (!isNaN(d.getTime())) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    return null;
+}
+
+function analyserHeure(v) {
+    var t = String(v).trim().toLowerCase();
+    var m = t.match(/(\d{1,2})\s*[:h]\s*(\d{2})?/);
+    if (!m) return null;
+    return {
+        heures: parseInt(m[1], 10),
+        minutes: m[2] ? parseInt(m[2], 10) : 0
+    };
+}
+
+function lireRadioGroup(clePrincipale, motsCles) {
+    var val = data[clePrincipale];
+
+    if (Array.isArray(val) && val.length > 0) {
+        val = val[0];
+        data[clePrincipale] = val;
+    }
+
+    if (!estVide(val)) {
+        return String(val).trim();
+    }
+
+    if (motsCles && motsCles.length > 0) {
+        var cles = Object.keys(data);
+        for (var i = 0; i < cles.length; i++) {
+            var k = cles[i];
+            if (k === "msgerreur" || k === "etape" || k === "tentatives" || k === "duree") continue;
+
+            var candidate = data[k];
+            if (Array.isArray(candidate) && candidate.length > 0) {
+                candidate = candidate[0];
+            }
+            if (!estVide(candidate)) {
+                var texte = String(candidate).toLowerCase();
+                for (var j = 0; j < motsCles.length; j++) {
+                    if (texte.indexOf(motsCles[j].toLowerCase()) !== -1) {
+                        data[clePrincipale] = candidate;
+                        return String(candidate).trim();
+                    }
+                }
+            }
+        }
+    }
+
+    return "";
+}
+
+function gererErreur(message, ecranRetour, etapeRetour) {
+    data.tentatives = (data.tentatives || 0) + 1;
+
+    if (data.tentatives >= MAX_TENTATIVES) {
+        data.tentatives = 0;
+        data.etape = 1;
+        data.msgerreur = "Trop de tentatives (" + MAX_TENTATIVES + "/" + MAX_TENTATIVES + "). Retour à l'accueil.";
+        return ECRAN_ACCUEIL;
+    }
+
+    data.msgerreur = message;
+    data.etape = etapeRetour;
+    return ecranRetour;
+}
+
+if (!data.etape || (estVide(data.date) && estVide(data.duree) && estVide(data.choix_payement))) {
+    data.etape = 1;
+}
+if (typeof data.tentatives !== "number") {
+    data.tentatives = 0;
+}
+
+if (data.etape === 1) {
+    var valeurTerrain = lireRadioGroup("terrain_basket", ["demi-terrain 3x3", "demi-terrain 5x5"]);
+
+    if (estVide(valeurTerrain)) {
+        return gererErreur("Erreur de selection ou de choix", "Format Basketball", 1);
+    }
+
+    var t = valeurTerrain.toLowerCase();
+    if (t.indexOf("3x3") !== -1) {
+        data.terrain_basket = "demi-terrain 3x3";
+    } else if (t.indexOf("5x5") !== -1) {
+        data.terrain_basket = "demi-terrain 5x5";
+    } else {
+        data.terrain_basket = "";
+        return gererErreur("Erreur de selection ou de choix", "Format Basketball", 1);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 2;
+    return "Date 1";
+}
+
+if (data.etape === 2) {
+    if (estVide(data.date)) {
+        return gererErreur("la date est deja passé", "Date 1", 2);
+    }
+
+    var dateChoisie = analyserDate(data.date);
+    var maintenant = new Date();
+    var aujourdhui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+
+    if (!dateChoisie || dateChoisie.getTime() < aujourdhui.getTime()) {
+        data.date = "";
+        return gererErreur("la date est deja passé", "Date 1", 2);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 3;
+    return "Durée & Heure";
+}
+
+if (data.etape === 3) {
+    var dureeVal = data.duree;
+    if (Array.isArray(dureeVal) && dureeVal.length > 0) {
+        dureeVal = dureeVal[0];
+        data.duree = dureeVal;
+    }
+
+    var heure = lireRadioGroup("debut_match", ["1:00", "1:30", "2:00"]);
+    if (estVide(dureeVal) || estVide(heure)) {
+        return gererErreur("Erreur de selection ou de choix", "Durée & Heure", 3);
+    }
+
+    var dateMatch = analyserDate(data.date);
+    var heureMatch = analyserHeure(heure);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (!heureMatch) {
+        return gererErreur("Erreur de selection ou de choix", "Durée & Heure", 3);
+    }
+
+    if (dateMatch && dateMatch.getTime() === today.getTime()) {
+        var momentMatch = new Date(
+            dateMatch.getFullYear(),
+            dateMatch.getMonth(),
+            dateMatch.getDate(),
+            heureMatch.heures,
+            heureMatch.minutes
+        );
+        if (momentMatch.getTime() <= now.getTime()) {
+            return gererErreur("Heure déjà passée, veuillez choisir un autre créneau", "Durée & Heure", 3);
+        }
+    }
+
+    var d = String(dureeVal).trim().toLowerCase().replace(/\s+/g, "");
+    if (d === "1:00" || d === "1h" || d === "60") {
+        data.duree = "1:00";
+        data.prix_total = "120 DH";
+    } else if (d === "1:30" || d === "1h30" || d === "90") {
+        data.duree = "1:30";
+        data.prix_total = "160 DH";
+    } else if (d === "2:00" || d === "2h" || d === "120") {
+        data.duree = "2:00";
+        data.prix_total = "200 DH";
+    } else {
+        return gererErreur("Erreur de selection ou de choix", "Durée & Heure", 3);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 4;
+    return "Paiement 2";
+}
+
+if (data.etape === 4) {
+    var paiement = lireRadioGroup("choix_payement", ["carte bancaire", "espèces"]);
+
+    if (estVide(paiement)) {
+        return gererErreur("Erreur de selection ou de choix", "Paiement 2", 4);
+    }
+
+    var p = paiement.toLowerCase().replace(/[\s_]+/g, "");
+    if (p === "cartebancaire") {
+        data.choix_payement = "Carte bancaire";
+    } else if (p === "especes" || p === "espèces") {
+        data.choix_payement = "especes";
+    } else {
+        data.choix_payement = "";
+        return gererErreur("Erreur de selection ou de choix", "Paiement 2", 4);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 1;
+    return "Confirmation & Ticket QR 1";
+}
+
+Tennis.js:
+
+var ECRAN_ACCUEIL = "Accueil";
+var MAX_TENTATIVES = 3;
+
+function estVide(v) {
+    if (v === null || v === undefined || v === false) return true;
+    if (typeof v === "object" && !(v instanceof Date)) return Object.keys(v).length === 0;
+    var t = String(v).trim();
+    return t === "" || t.toLowerCase() === "null" || t.toLowerCase() === "undefined";
+}
+
+function analyserDate(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (v instanceof Date && !isNaN(v.getTime())) {
+        return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    }
+    if (typeof v === "number") {
+        var dn = new Date(v);
+        if (!isNaN(dn.getTime())) return new Date(dn.getFullYear(), dn.getMonth(), dn.getDate());
+    }
+    if (typeof v === "object") {
+        if (v.year !== undefined && v.month !== undefined && v.day !== undefined) {
+            return new Date(parseInt(v.year, 10), parseInt(v.month, 10) - 1, parseInt(v.day, 10));
+        }
+        if (v.y !== undefined && v.m !== undefined && v.d !== undefined) {
+            return new Date(parseInt(v.y, 10), parseInt(v.m, 10), parseInt(v.d, 10));
+        }
+    }
+    var t = String(v).trim();
+    var m1 = t.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (m1) return new Date(parseInt(m1[1], 10), parseInt(m1[2], 10) - 1, parseInt(m1[3], 10));
+
+    var m2 = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (m2) return new Date(parseInt(m2[3], 10), parseInt(m2[2], 10) - 1, parseInt(m2[1], 10));
+
+    var d = new Date(t);
+    if (!isNaN(d.getTime())) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    return null;
+}
+
+function analyserHeure(v) {
+    var t = String(v).trim().toLowerCase();
+    var m = t.match(/(\d{1,2})\s*[:h]\s*(\d{2})?/);
+    if (!m) return null;
+    return {
+        heures: parseInt(m[1], 10),
+        minutes: m[2] ? parseInt(m[2], 10) : 0
+    };
+}
+
+function lireRadioGroup(clePrincipale, motsCles) {
+    var val = data[clePrincipale];
+
+    if (Array.isArray(val) && val.length > 0) {
+        val = val[0];
+        data[clePrincipale] = val;
+    }
+
+    if (!estVide(val)) {
+        return String(val).trim();
+    }
+
+    if (motsCles && motsCles.length > 0) {
+        var cles = Object.keys(data);
+        for (var i = 0; i < cles.length; i++) {
+            var k = cles[i];
+            if (k === "msgerreur" || k === "etape" || k === "tentatives" || k === "duree") continue;
+
+            var candidate = data[k];
+            if (Array.isArray(candidate) && candidate.length > 0) {
+                candidate = candidate[0];
+            }
+            if (!estVide(candidate)) {
+                var texte = String(candidate).toLowerCase();
+                for (var j = 0; j < motsCles.length; j++) {
+                    if (texte.indexOf(motsCles[j].toLowerCase()) !== -1) {
+                        data[clePrincipale] = candidate;
+                        return String(candidate).trim();
+                    }
+                }
+            }
+        }
+    }
+
+    return "";
+}
+
+function gererErreur(message, ecranRetour, etapeRetour) {
+    data.tentatives = (data.tentatives || 0) + 1;
+
+    if (data.tentatives >= MAX_TENTATIVES) {
+        data.tentatives = 0;
+        data.etape = 1;
+        data.msgerreur = "Trop de tentatives (" + MAX_TENTATIVES + "/" + MAX_TENTATIVES + "). Retour à l'accueil.";
+        return ECRAN_ACCUEIL;
+    }
+
+    data.msgerreur = message;
+    data.etape = etapeRetour;
+    return ecranRetour;
+}
+
+if (!data.etape || (estVide(data.date) && estVide(data.duree) && estVide(data.choix_payement))) {
+    data.etape = 1;
+}
+if (typeof data.tentatives !== "number") {
+    data.tentatives = 0;
+}
+
+if (data.etape === 1) {
+    var valeurTerrain = lireRadioGroup("terrain_tennis", ["simple 1v1", "double 2v2", "1v1", "2v2"]);
+
+    if (estVide(valeurTerrain)) {
+        return gererErreur("Erreur de selection ou de choix", "Format tennis", 1);
+    }
+
+    var t = valeurTerrain.toLowerCase();
+    if (t.indexOf("1v1") !== -1 || t.indexOf("simple") !== -1) {
+        data.terrain_tennis = "Simple 1v1";
+    } else if (t.indexOf("2v2") !== -1 || t.indexOf("double") !== -1) {
+        data.terrain_tennis = "Double 2v2";
+    } else {
+        data.terrain_tennis = "";
+        return gererErreur("Erreur de selection ou de choix", "Format tennis", 1);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 2;
+    return "Date 2";
+}
+
+if (data.etape === 2) {
+    if (estVide(data.date)) {
+        return gererErreur("la date est deja passé", "Date 2", 2);
+    }
+
+    var dateChoisie = analyserDate(data.date);
+    var maintenant = new Date();
+    var aujourdhui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+
+    if (!dateChoisie || dateChoisie.getTime() < aujourdhui.getTime()) {
+        data.date = "";
+        return gererErreur("la date est deja passé", "Date 2", 2);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 3;
+    return "Durée & Heure 2";
+}
+
+if (data.etape === 3) {
+    var dureeVal = data.duree;
+    if (Array.isArray(dureeVal) && dureeVal.length > 0) {
+        dureeVal = dureeVal[0];
+        data.duree = dureeVal;
+    }
+
+    var heure = lireRadioGroup("debut_match", [":00", ":30", "h"]);
+    if (estVide(dureeVal) || estVide(heure)) {
+        return gererErreur("Erreur de selection ou de choix", "Durée & Heure 2", 3);
+    }
+
+    var dateMatch = analyserDate(data.date);
+    var heureMatch = analyserHeure(heure);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (!heureMatch) {
+        return gererErreur("Erreur de selection ou de choix", "Durée & Heure 2", 3);
+    }
+
+    if (dateMatch && dateMatch.getTime() === today.getTime()) {
+        var momentMatch = new Date(
+            dateMatch.getFullYear(),
+            dateMatch.getMonth(),
+            dateMatch.getDate(),
+            heureMatch.heures,
+            heureMatch.minutes
+        );
+        if (momentMatch.getTime() <= now.getTime()) {
+            return gererErreur("Heure déjà passée, veuillez choisir un autre créneau", "Durée & Heure 2", 3);
+        }
+    }
+
+    var d = String(dureeVal).trim().toLowerCase().replace(/\s+/g, "");
+    if (d === "1:00" || d === "1h" || d === "60") {
+        data.duree = "1:00";
+        data.prix_total = "120 DH";
+    } else if (d === "1:30" || d === "1h30" || d === "90") {
+        data.duree = "1:30";
+        data.prix_total = "160 DH";
+    } else if (d === "2:00" || d === "2h" || d === "120") {
+        data.duree = "2:00";
+        data.prix_total = "200 DH";
+    } else {
+        return gererErreur("Erreur de selection ou de choix", "Durée & Heure 2", 3);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 4;
+    return "Paiement 1";
+}
+
+if (data.etape === 4) {
+    var paiement = lireRadioGroup("choix_payement", ["carte bancaire", "espèces"]);
+
+    if (estVide(paiement)) {
+        return gererErreur("Erreur de selection ou de choix", "Paiement 1", 4);
+    }
+
+    var p = paiement.toLowerCase().replace(/[\s_]+/g, "");
+    if (p === "cartebancaire") {
+        data.choix_payement = "Carte bancaire";
+    } else if (p === "especes" || p === "espèces") {
+        data.choix_payement = "especes";
+    } else {
+        data.choix_payement = "";
+        return gererErreur("Erreur de selection ou de choix", "Paiement 1", 4);
+    }
+
+    data.msgerreur = "";
+    data.tentatives = 0;
+    data.etape = 1;
+    return "Confirmation & Ticket QR 2";
+}
